@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using log4net;
+using Project_IT.Helpers;
 using Project_IT.Models;
 using Project_IT.Services.Interfaces;
 
@@ -50,6 +51,8 @@ namespace Project_IT.Services.Implementations
         {
             try
             {
+                feedItem.Description = HtmlSanitizerHelper.Sanitize(feedItem.Description);
+                feedItem.DescriptionEn = HtmlSanitizerHelper.Sanitize(feedItem.DescriptionEn);
                 _db.FeedItems.Add(feedItem);
                 _db.SaveChanges();
 
@@ -66,6 +69,8 @@ namespace Project_IT.Services.Implementations
         {
             try
             {
+                feedItem.Description = HtmlSanitizerHelper.Sanitize(feedItem.Description);
+                feedItem.DescriptionEn = HtmlSanitizerHelper.Sanitize(feedItem.DescriptionEn);
                 _db.Entry(feedItem).State = EntityState.Modified;
                 _db.SaveChanges();
 

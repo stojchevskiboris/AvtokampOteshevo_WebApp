@@ -215,13 +215,27 @@ namespace Project_IT.Services.Implementations
                 normalized = normalized.Substring(1);
             }
 
-            if (normalized.StartsWith("#", StringComparison.Ordinal) ||
-                normalized.StartsWith("//", StringComparison.Ordinal) ||
-                normalized.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) ||
-                normalized.StartsWith("tel:", StringComparison.OrdinalIgnoreCase) ||
-                Uri.TryCreate(normalized, UriKind.Absolute, out _))
+            if (normalized.StartsWith("#", StringComparison.Ordinal))
             {
                 return normalized;
+            }
+
+            if (normalized.StartsWith("//", StringComparison.Ordinal))
+            {
+                return "/" + culture + "/";
+            }
+
+            if (Uri.TryCreate(normalized, UriKind.Absolute, out var absoluteUri))
+            {
+                if (absoluteUri.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) ||
+                    absoluteUri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+                    absoluteUri.Scheme.Equals(Uri.UriSchemeMailto, StringComparison.OrdinalIgnoreCase) ||
+                    absoluteUri.Scheme.Equals("tel", StringComparison.OrdinalIgnoreCase))
+                {
+                    return normalized;
+                }
+
+                return "/" + culture + "/";
             }
 
             if (!normalized.StartsWith("/"))

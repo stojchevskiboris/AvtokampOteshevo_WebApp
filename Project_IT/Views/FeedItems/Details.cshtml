@@ -70,7 +70,7 @@
         <div>
             <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">@Strings.FeedItems_LabelDescription</span>
             <div class="text-sm text-slate-600 leading-relaxed">
-                @Html.Raw(Model.Description)
+                @Html.Raw(Project_IT.Helpers.HtmlSanitizerHelper.Sanitize(Model.Description))
             </div>
         </div>
 
@@ -79,7 +79,7 @@
             <div>
                 <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Description (EN)</span>
                 <div class="text-sm text-slate-600 leading-relaxed">
-                    @Html.Raw(Model.DescriptionEn)
+                    @Html.Raw(Project_IT.Helpers.HtmlSanitizerHelper.Sanitize(Model.DescriptionEn))
                 </div>
             </div>
         }

@@ -175,7 +175,7 @@
                     <div class="prose max-w-none text-slate-700 leading-relaxed space-y-4 text-base md:text-lg whitespace-pre-line">
                         @if (!string.IsNullOrEmpty(Model.FeedItem.Description))
                         {
-                            @Html.Raw(Model.FeedItem.Description)
+                            @Html.Raw(Project_IT.Helpers.HtmlSanitizerHelper.Sanitize(Model.FeedItem.Description))
                         }
                         else
                         {
