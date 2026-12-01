@@ -134,20 +134,20 @@
                             ⋮
                         </button>
                         <div id="dropdown-@item.GetHashCode()" class="hidden absolute right-0 mt-1 w-36 bg-white rounded-xl shadow-lg border border-slate-100 py-1 text-xs z-20">
-                            <button type="button" onclick="openDetailsModal('@item.Name', '@item.VirtualPath', '@item.FormattedSize', '@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")', '@item.ModifiedOn.ToString("dd.MM.yyyy HH:mm")', '@item.DimensionString')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
+                            <button type="button" data-name="@item.Name" data-virtual-path="@item.VirtualPath" data-size="@item.FormattedSize" data-created="@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")" data-modified="@item.ModifiedOn.ToString("dd.MM.yyyy HH:mm")" data-dimension="@item.DimensionString" onclick="openDetailsModalFromEl(this)" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
                                 ℹ️ @Strings.AdminFileManager_ActionDetails
                             </button>
-                            <button type="button" onclick="openRenameModal('@item.RelativePath', '@item.Name')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
+                            <button type="button" data-relative-path="@item.RelativePath" data-name="@item.Name" onclick="openRenameModalFromEl(this)" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
                                 ✏️ @Strings.AdminFileManager_ActionRename
                             </button>
-                            <button type="button" onclick="openDeleteModal('@item.RelativePath', '@item.Name')" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-medium">
+                            <button type="button" data-relative-path="@item.RelativePath" data-name="@item.Name" onclick="openDeleteModalFromEl(this)" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-medium">
                                 🗑️ @Strings.AdminFileManager_ActionDelete
                             </button>
                         </div>
                     </div>
 
                     <!-- Main Item Clickable Content -->
-                    <div class="flex flex-col items-center justify-center pt-3 pb-2 cursor-pointer" onclick="handleItemClick(event, @(item.IsDirectory ? "true" : "false"), '@item.RelativePath', '@item.VirtualPath', @(item.IsImage ? "true" : "false"))">
+                    <div class="flex flex-col items-center justify-center pt-3 pb-2 cursor-pointer" data-is-dir="@(item.IsDirectory ? "true" : "false")" data-relative-path="@item.RelativePath" data-virtual-path="@item.VirtualPath" data-is-image="@(item.IsImage ? "true" : "false")" onclick="handleItemClickFromEl(event, this)">
                         @if (item.IsDirectory)
                         {
                             <div class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center text-3xl sm:text-4xl text-amber-500 mb-2 group-hover:scale-105 transition">
@@ -192,7 +192,7 @@
                 {
                     <div class="p-3.5 flex flex-col gap-2 hover:bg-slate-50/50 transition">
                         <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" onclick="handleItemClick(event, @(item.IsDirectory ? "true" : "false"), '@item.RelativePath', '@item.VirtualPath', @(item.IsImage ? "true" : "false"))">
+                            <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" data-is-dir="@(item.IsDirectory ? "true" : "false")" data-relative-path="@item.RelativePath" data-virtual-path="@item.VirtualPath" data-is-image="@(item.IsImage ? "true" : "false")" onclick="handleItemClickFromEl(event, this)">
                                 <div class="w-9 h-9 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-lg shrink-0">
                                     @if (item.IsDirectory)
                                     {<span class="text-amber-500">📁</span> }
@@ -224,13 +224,13 @@
                                     ⋮
                                 </button>
                                 <div id="dropdown-m-@item.GetHashCode()" class="hidden absolute right-0 mt-1 w-36 bg-white rounded-xl shadow-lg border border-slate-100 py-1 text-xs z-20">
-                                    <button type="button" onclick="openDetailsModal('@item.Name', '@item.VirtualPath', '@item.FormattedSize', '@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")', '@item.ModifiedOn.ToString("dd.MM.yyyy HH:mm")', '@item.DimensionString')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
+                                    <button type="button" data-name="@item.Name" data-virtual-path="@item.VirtualPath" data-size="@item.FormattedSize" data-created="@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")" data-modified="@item.ModifiedOn.ToString("dd.MM.yyyy HH:mm")" data-dimension="@item.DimensionString" onclick="openDetailsModalFromEl(this)" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
                                         ℹ️ @Strings.AdminFileManager_ActionDetails
                                     </button>
-                                    <button type="button" onclick="openRenameModal('@item.RelativePath', '@item.Name')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
+                                    <button type="button" data-relative-path="@item.RelativePath" data-name="@item.Name" onclick="openRenameModalFromEl(this)" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
                                         ✏️ @Strings.AdminFileManager_ActionRename
                                     </button>
-                                    <button type="button" onclick="openDeleteModal('@item.RelativePath', '@item.Name')" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-medium">
+                                    <button type="button" data-relative-path="@item.RelativePath" data-name="@item.Name" onclick="openDeleteModalFromEl(this)" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-medium">
                                         🗑️ @Strings.AdminFileManager_ActionDelete
                                     </button>
                                 </div>
@@ -258,7 +258,7 @@
                             <tr class="hover:bg-slate-50/50 transition">
                                 <td class="px-4 md:px-6 py-3 font-medium text-slate-800 max-w-[200px] md:max-w-xs">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-lg cursor-pointer shrink-0" onclick="handleItemClick(event, @(item.IsDirectory ? "true" : "false"), '@item.RelativePath', '@item.VirtualPath', @(item.IsImage ? "true" : "false"))">
+                                        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-lg cursor-pointer shrink-0" data-is-dir="@(item.IsDirectory ? "true" : "false")" data-relative-path="@item.RelativePath" data-virtual-path="@item.VirtualPath" data-is-image="@(item.IsImage ? "true" : "false")" onclick="handleItemClickFromEl(event, this)">
                                             @if (item.IsDirectory)
                                             {<span class="text-amber-500">📁</span> }
                                             else if (item.IsImage)
@@ -270,7 +270,7 @@
                                             else
                                             { <span>📝</span>}
                                         </div>
-                                        <span class="cursor-pointer hover:text-emerald-700 transition truncate" title="@item.Name" onclick="handleItemClick(event, @(item.IsDirectory ? "true" : "false"), '@item.RelativePath', '@item.VirtualPath', @(item.IsImage ? "true" : "false"))">
+                                        <span class="cursor-pointer hover:text-emerald-700 transition truncate" title="@item.Name" data-is-dir="@(item.IsDirectory ? "true" : "false")" data-relative-path="@item.RelativePath" data-virtual-path="@item.VirtualPath" data-is-image="@(item.IsImage ? "true" : "false")" onclick="handleItemClickFromEl(event, this)">
                                             @item.Name
                                         </span>
                                     </div>
@@ -285,9 +285,9 @@
                                     @item.ModifiedOn.ToString("dd.MM.yyyy HH:mm")
                                 </td>
                                 <td class="px-4 md:px-6 py-3 text-right space-x-2 whitespace-nowrap">
-                                    <button type="button" onclick="openDetailsModal('@item.Name', '@item.VirtualPath', '@item.FormattedSize', '@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")', '@item.ModifiedOn.ToString("dd.MM.yyyy HH:mm")', '@item.DimensionString')" class="text-slate-600 hover:text-slate-900 font-semibold text-xs">@Strings.AdminFileManager_ActionDetails</button>
-                                    <button type="button" onclick="openRenameModal('@item.RelativePath', '@item.Name')" class="text-emerald-700 hover:text-emerald-900 font-semibold text-xs">@Strings.AdminFileManager_ActionRename</button>
-                                    <button type="button" onclick="openDeleteModal('@item.RelativePath', '@item.Name')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs">@Strings.AdminFileManager_ActionDelete</button>
+                                    <button type="button" data-name="@item.Name" data-virtual-path="@item.VirtualPath" data-size="@item.FormattedSize" data-created="@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")" data-modified="@item.ModifiedOn.ToString("dd.MM.yyyy HH:mm")" data-dimension="@item.DimensionString" onclick="openDetailsModalFromEl(this)" class="text-slate-600 hover:text-slate-900 font-semibold text-xs">@Strings.AdminFileManager_ActionDetails</button>
+                                    <button type="button" data-relative-path="@item.RelativePath" data-name="@item.Name" onclick="openRenameModalFromEl(this)" class="text-emerald-700 hover:text-emerald-900 font-semibold text-xs">@Strings.AdminFileManager_ActionRename</button>
+                                    <button type="button" data-relative-path="@item.RelativePath" data-name="@item.Name" onclick="openDeleteModalFromEl(this)" class="text-rose-600 hover:text-rose-800 font-semibold text-xs">@Strings.AdminFileManager_ActionDelete</button>
                                 </td>
                             </tr>
                         }
@@ -551,7 +551,8 @@
                 virtualPath = img.VirtualPath,
                 size = img.FormattedSize,
                 dimension = img.DimensionString ?? "-"
-            })
+            }),
+            new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml }
         ));
         var currentGalleryIndex = 0;
         var maxUploadSizeBytes = 40 * 1024 * 1024;
@@ -572,6 +573,35 @@
             }
 
             return true;
+        }
+
+        function handleItemClickFromEl(event, el) {
+            handleItemClick(
+                event,
+                el.dataset.isDir,
+                el.dataset.relativePath || '',
+                el.dataset.virtualPath || '',
+                el.dataset.isImage
+            );
+        }
+
+        function openDetailsModalFromEl(el) {
+            openDetailsModal(
+                el.dataset.name || '',
+                el.dataset.virtualPath || '',
+                el.dataset.size || '',
+                el.dataset.created || '',
+                el.dataset.modified || '',
+                el.dataset.dimension || ''
+            );
+        }
+
+        function openRenameModalFromEl(el) {
+            openRenameModal(el.dataset.relativePath || '', el.dataset.name || '');
+        }
+
+        function openDeleteModalFromEl(el) {
+            openDeleteModal(el.dataset.relativePath || '', el.dataset.name || '');
         }
 
         function handleItemClick(event, isDirectory, relativePath, virtualPath, isImage) {

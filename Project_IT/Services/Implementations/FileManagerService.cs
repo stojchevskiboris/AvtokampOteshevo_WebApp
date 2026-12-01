@@ -18,15 +18,15 @@ namespace Project_IT.Services.Implementations
 
         private static readonly HashSet<string> AllowedUploadExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg",
+            ".jpg", ".jpeg", ".png", ".gif", ".webp",
             ".mp4", ".webm", ".ogg",
             ".pdf",
-            ".css", ".js", ".txt"
+            ".txt"
         };
 
         private static readonly HashSet<string> ImageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"
+            ".jpg", ".jpeg", ".png", ".gif", ".webp"
         };
 
         public FileManagerViewModel GetFileManagerData(string currentPath, int page, string viewType, string query, Func<string, string> mapPath)
@@ -190,6 +190,12 @@ namespace Project_IT.Services.Implementations
                         return false;
                     }
 
+                    if (!HasValidFileSignature(file, ext))
+                    {
+                        errorMessage = $"Содржината на фајлот не одговара на дозволениот формат: {fileName}";
+                        return false;
+                    }
+
                     string[] folderSegments = sanitizedSegments.Take(sanitizedSegments.Length - 1).ToArray();
                     string destinationFolderPath = targetDirPhysicalPath;
                     if (folderSegments.Length > 0)
@@ -213,6 +219,12 @@ namespace Project_IT.Services.Implementations
                     if (!IsPathWithinRoot(savePath, rootPhysicalPath))
                     {
                         errorMessage = "Невалидно име на фајл!";
+                        return false;
+                    }
+
+                    if (File.Exists(savePath))
+                    {
+                        errorMessage = $"Фајл со исто име веќе постои: {fileName}";
                         return false;
                     }
 
@@ -559,6 +571,58 @@ namespace Project_IT.Services.Implementations
                 ImageWidth = width,
                 ImageHeight = height
             };
+        }
+
+        private static bool HasValidFileSignature(HttpPostedFileBase file, string ext)
+        {
+            if (file == null || file.InputStream == null || !file.InputStream.CanRead)
+                return false;
+
+            string lowerExt = ext.ToLowerInvariant();
+            if (lowerExt == ".txt")
+                return true;
+
+            long originalPosition = file.InputStream.CanSeek ? file.InputStream.Position : 0;
+            try
+            {
+                byte[] header = new byte[12];
+                int bytesRead = file.InputStream.Read(header, 0, header.Length);
+                if (bytesRead < 4)
+                    return false;
+
+                switch (lowerExt)
+                {
+                    case ".jpg":
+                    case ".jpeg":
+                        return header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+                    case ".png":
+                        return bytesRead >= 8 && header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47
+                            && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A;
+                    case ".gif":
+                        return bytesRead >= 6 && header[0] == 0x47 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x38
+                            && (header[4] == 0x37 || header[4] == 0x39) && header[5] == 0x61;
+                    case ".webp":
+                        return bytesRead >= 12 && header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46
+                            && header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50;
+                    case ".pdf":
+                        return header[0] == 0x25 && header[1] == 0x50 && header[2] == 0x44 && header[3] == 0x46;
+                    case ".mp4":
+                        return bytesRead >= 8 && header[4] == 0x66 && header[5] == 0x74 && header[6] == 0x79 && header[7] == 0x70;
+                    case ".webm":
+                        return header[0] == 0x1A && header[1] == 0x45 && header[2] == 0xDF && header[3] == 0xA3;
+                    case ".ogg":
+                        return header[0] == 0x4F && header[1] == 0x67 && header[2] == 0x67 && header[3] == 0x53;
+                    default:
+                        return false;
+                }
+            }
+            finally
+            {
+                if (file.InputStream.CanSeek)
+                {
+                    file.InputStream.Position = originalPosition;
+                }
+            }
         }
 
         private static string FormatBytes(long bytes)
