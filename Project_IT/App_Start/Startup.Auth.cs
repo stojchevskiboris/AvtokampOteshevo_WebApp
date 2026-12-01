@@ -26,6 +26,10 @@ namespace Project_IT
             {
                 AuthenticationType = DefaultAuthenticationTypes.ApplicationCookie,
                 LoginPath = new PathString("/Account/Login"),
+                CookieHttpOnly = true,
+                CookieSecure = CookieSecureOption.Always,
+                ExpireTimeSpan = TimeSpan.FromHours(8),
+                SlidingExpiration = true,
                 Provider = new CookieAuthenticationProvider
                 {
                     // Enables the application to validate the security stamp when the user logs in.

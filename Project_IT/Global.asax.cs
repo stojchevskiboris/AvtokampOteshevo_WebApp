@@ -17,6 +17,7 @@ namespace Project_IT
 
         protected void Application_Start()
         {
+            MvcHandler.DisableMvcResponseHeader = true;
             AreaRegistration.RegisterAllAreas();
             UnityConfig.RegisterComponents();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
@@ -70,6 +71,29 @@ namespace Project_IT
                     Response.RedirectPermanent(newUrl, endResponse: true);
                 }
             }
+        }
+
+        protected void Application_PreSendRequestHeaders(object sender, EventArgs e)
+        {
+            var response = HttpContext.Current?.Response;
+            var request = HttpContext.Current?.Request;
+            if (response == null) return;
+
+            response.Headers.Remove("Server");
+            response.Headers.Remove("X-AspNet-Version");
+            response.Headers.Remove("X-AspNetMvc-Version");
+            response.Headers.Remove("X-Powered-By");
+
+            if (response.Headers["X-Content-Type-Options"] == null)
+                response.Headers.Set("X-Content-Type-Options", "nosniff");
+            if (response.Headers["X-Frame-Options"] == null)
+                response.Headers.Set("X-Frame-Options", "SAMEORIGIN");
+            if (response.Headers["Referrer-Policy"] == null)
+                response.Headers.Set("Referrer-Policy", "strict-origin-when-cross-origin");
+            if (response.Headers["Permissions-Policy"] == null)
+                response.Headers.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+            if (request != null && request.IsSecureConnection && response.Headers["Strict-Transport-Security"] == null)
+                response.Headers.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
         }
 
         protected void Application_Error(object sender, EventArgs e)
