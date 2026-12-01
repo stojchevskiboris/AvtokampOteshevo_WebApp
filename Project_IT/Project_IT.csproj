@@ -209,6 +209,7 @@
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\RootController.cs" />
     <Compile Include="Filters\LocalizationAttribute.cs" />
+    <Compile Include="Filters\ValidateHeaderAntiForgeryTokenAttribute.cs" />
     <Compile Include="Helpers\CultureHelper.cs" />
     <Compile Include="Helpers\UrlExtensions.cs" />
     <Compile Include="Migrations\202610261803508_FeedEngItems.cs" />

@@ -8,6 +8,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -235,21 +236,23 @@ namespace Project_IT.Services.Implementations
                     return false;
                 }
 
+                string safeReferrerUrl = SanitizeHttpUrl(reservation.UserReferrer);
                 string htmlContent = templateContent
-                    .Replace("{{customer_name}}", reservation.FullName ?? string.Empty)
-                    .Replace("{{customer_email}}", reservation.Email ?? string.Empty)
-                    .Replace("{{smestuvanje}}", reservation.AccommodationType ?? string.Empty)
+                    .Replace("{{customer_name}}", EncodeHtml(reservation.FullName))
+                    .Replace("{{customer_email}}", EncodeHtml(reservation.Email))
+                    .Replace("{{smestuvanje}}", EncodeHtml(reservation.AccommodationType))
                     .Replace("{{guests}}", reservation.Guests.ToString())
                     .Replace("{{check_in}}", reservation.CheckInDate.HasValue ? reservation.CheckInDate.Value.ToString("dd.MM.yyyy") : "/")
                     .Replace("{{check_out}}", reservation.CheckOutDate.HasValue ? reservation.CheckOutDate.Value.ToString("dd.MM.yyyy") : "/")
-                    .Replace("{{phone}}", reservation.Phone ?? string.Empty)
-                    .Replace("{{message}}", reservation.Info ?? string.Empty)
-                    .Replace("{{user_os}}", reservation.UserOs ?? string.Empty)
-                    .Replace("{{user_platform}}", reservation.UserPlatform ?? string.Empty)
-                    .Replace("{{user_browser}}", reservation.UserBrowser ?? string.Empty)
-                    .Replace("{{user_referrer}}", reservation.UserReferrer ?? string.Empty);
+                    .Replace("{{phone}}", EncodeHtml(reservation.Phone))
+                    .Replace("{{message}}", EncodeHtml(reservation.Info))
+                    .Replace("{{user_os}}", EncodeHtml(reservation.UserOs))
+                    .Replace("{{user_platform}}", EncodeHtml(reservation.UserPlatform))
+                    .Replace("{{user_browser}}", EncodeHtml(reservation.UserBrowser))
+                    .Replace("{{user_referrer}}", EncodeHtml(safeReferrerUrl));
 
-                string subject = "Ново барање за резервација - " + reservation.FullName;
+                string safeName = SanitizeHeaderValue(reservation.FullName);
+                string subject = "Ново барање за резервација - " + safeName;
 
                 return await _smtpService.SendEmailAsync(adminEmail, subject, htmlContent, replyToEmail: reservation.Email);
             }
@@ -301,31 +304,31 @@ namespace Project_IT.Services.Implementations
                 string accommodation = GetLocalizedString(reservation.AccommodationType, ci);
 
                 string htmlContent = templateContent
-                    .Replace("{{lang_code}}", langCode)
-                    .Replace("{{email_client_title}}", title)
-                    .Replace("{{site_name}}", siteName)
-                    .Replace("{{email_client_header}}", header)
-                    .Replace("{{email_client_banner}}", banner)
-                    .Replace("{{email_client_greeting}}", greeting)
-                    .Replace("{{customer_name}}", reservation.FullName ?? string.Empty)
-                    .Replace("{{email_client_intro}}", intro)
-                    .Replace("{{email_client_summary_title}}", summaryTitle)
-                    .Replace("{{label_accommodation}}", labelAcc)
-                    .Replace("{{smestuvanje}}", accommodation)
-                    .Replace("{{label_guests}}", labelGuests)
+                    .Replace("{{lang_code}}", EncodeHtml(langCode))
+                    .Replace("{{email_client_title}}", EncodeHtml(title))
+                    .Replace("{{site_name}}", EncodeHtml(siteName))
+                    .Replace("{{email_client_header}}", EncodeHtml(header))
+                    .Replace("{{email_client_banner}}", EncodeHtml(banner))
+                    .Replace("{{email_client_greeting}}", EncodeHtml(greeting))
+                    .Replace("{{customer_name}}", EncodeHtml(reservation.FullName))
+                    .Replace("{{email_client_intro}}", EncodeHtml(intro))
+                    .Replace("{{email_client_summary_title}}", EncodeHtml(summaryTitle))
+                    .Replace("{{label_accommodation}}", EncodeHtml(labelAcc))
+                    .Replace("{{smestuvanje}}", EncodeHtml(accommodation))
+                    .Replace("{{label_guests}}", EncodeHtml(labelGuests))
                     .Replace("{{guests}}", reservation.Guests.ToString())
-                    .Replace("{{label_check_in}}", labelCheckIn)
+                    .Replace("{{label_check_in}}", EncodeHtml(labelCheckIn))
                     .Replace("{{check_in}}", reservation.CheckInDate.HasValue ? reservation.CheckInDate.Value.ToString("dd.MM.yyyy") : "/")
-                    .Replace("{{label_check_out}}", labelCheckOut)
+                    .Replace("{{label_check_out}}", EncodeHtml(labelCheckOut))
                     .Replace("{{check_out}}", reservation.CheckOutDate.HasValue ? reservation.CheckOutDate.Value.ToString("dd.MM.yyyy") : "/")
-                    .Replace("{{label_phone}}", labelPhone)
-                    .Replace("{{phone}}", reservation.Phone ?? string.Empty)
-                    .Replace("{{label_note}}", labelNote)
-                    .Replace("{{note}}", reservation.Info ?? string.Empty)
-                    .Replace("{{email_client_next_steps_title}}", nextStepsTitle)
-                    .Replace("{{email_client_next_steps_text}}", nextStepsText)
-                    .Replace("{{email_client_notice}}", notice)
-                    .Replace("{{site_location}}", siteLocation);
+                    .Replace("{{label_phone}}", EncodeHtml(labelPhone))
+                    .Replace("{{phone}}", EncodeHtml(reservation.Phone))
+                    .Replace("{{label_note}}", EncodeHtml(labelNote))
+                    .Replace("{{note}}", EncodeHtml(reservation.Info))
+                    .Replace("{{email_client_next_steps_title}}", EncodeHtml(nextStepsTitle))
+                    .Replace("{{email_client_next_steps_text}}", EncodeHtml(nextStepsText))
+                    .Replace("{{email_client_notice}}", EncodeHtml(notice))
+                    .Replace("{{site_location}}", EncodeHtml(siteLocation));
 
                 string subject = !string.IsNullOrWhiteSpace(title) ? title : "Потврда за примено барање - Автокамп Отешево";
 
@@ -403,6 +406,28 @@ namespace Project_IT.Services.Implementations
         private static int ParseInt(string value)
         {
             return int.TryParse(value, out var parsed) ? parsed : 0;
+        }
+
+        private static string EncodeHtml(string value)
+        {
+            return WebUtility.HtmlEncode(value ?? string.Empty);
+        }
+
+        private static string SanitizeHeaderValue(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            return value.Replace("\r", string.Empty).Replace("\n", string.Empty).Trim();
+        }
+
+        private static string SanitizeHttpUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return string.Empty;
+            if (Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                return uri.AbsoluteUri;
+            }
+            return string.Empty;
         }
 
         private static int CalculateDays(DateTime checkIn, DateTime checkOut)

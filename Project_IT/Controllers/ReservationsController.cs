@@ -2,8 +2,11 @@ using System;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using System.Web;
+using System.Web.Caching;
 using System.Web.Mvc;
 using log4net;
+using Project_IT.Filters;
 using Project_IT.Helpers;
 using Project_IT.Models;
 using Project_IT.Models.ViewModels;
@@ -51,7 +54,12 @@ namespace Project_IT.Controllers
             }
         }
 
+        private const int MaxReservationsPerWindow = 5;
+        private static readonly TimeSpan RateLimitWindow = TimeSpan.FromMinutes(10);
+        private static readonly object RateLimitLock = new object();
+
         [HttpPost]
+        [ValidateHeaderAntiForgeryToken]
         public async Task<ActionResult> Save(ReservationSubmissionModel model)
         {
             try
@@ -63,6 +71,13 @@ namespace Project_IT.Controllers
 
                 var userAgent = Request?.UserAgent;
                 var userHostAddress = GetRequestIpAddress();
+
+                if (IsRateLimited(userHostAddress))
+                {
+                    Response.StatusCode = 429;
+                    return Json(new { status = "error", message = "Too many requests. Please try again later." });
+                }
+
                 var currentCulture = CultureHelper.Detect(Request);
 
                 var result = await _reservationService.ProcessReservationSubmissionAsync(
@@ -84,6 +99,30 @@ namespace Project_IT.Controllers
             {
                 log.Error("Error in Save: " + ex.Message, ex);
                 return RedirectToAction("Error", "Home");
+            }
+        }
+
+        private static bool IsRateLimited(string ipAddress)
+        {
+            var key = "res_rl_" + (string.IsNullOrWhiteSpace(ipAddress) ? "unknown" : ipAddress.Trim());
+            lock (RateLimitLock)
+            {
+                int currentCount = HttpRuntime.Cache[key] is int count ? count : 0;
+                if (currentCount >= MaxReservationsPerWindow)
+                {
+                    return true;
+                }
+
+                HttpRuntime.Cache.Insert(
+                    key,
+                    currentCount + 1,
+                    null,
+                    DateTime.UtcNow.Add(RateLimitWindow),
+                    Cache.NoSlidingExpiration,
+                    CacheItemPriority.Normal,
+                    null);
+
+                return false;
             }
         }
 
