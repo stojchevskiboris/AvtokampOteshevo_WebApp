@@ -128,16 +128,6 @@ namespace Project_IT.Controllers
 
         private string GetRequestIpAddress()
         {
-            var forwarded = Request?.ServerVariables["HTTP_X_FORWARDED_FOR"];
-            if (!string.IsNullOrWhiteSpace(forwarded))
-            {
-                var firstIp = forwarded.Split(',').FirstOrDefault();
-                if (!string.IsNullOrWhiteSpace(firstIp))
-                {
-                    return firstIp.Trim();
-                }
-            }
-
             return Request?.UserHostAddress;
         }
     }
