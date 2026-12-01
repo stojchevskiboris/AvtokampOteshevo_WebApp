@@ -100,10 +100,19 @@ namespace Project_IT.Services.Implementations
                     ? feedItem.GalleryPath
                     : $"/Content/Gallery/{feedItem.Id}";
 
-                string absolutePath = mapPath != null ? mapPath(relativePath) : null;
+                string contentRoot = mapPath != null
+                    ? Path.GetFullPath(mapPath("~/Content/")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    : null;
+                string absolutePath = mapPath != null
+                    ? Path.GetFullPath(mapPath(relativePath)).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    : null;
                 var mediaList = new List<MediaItem>();
 
-                if (!string.IsNullOrEmpty(absolutePath) && Directory.Exists(absolutePath))
+                bool isWithinContent = !string.IsNullOrEmpty(contentRoot) && !string.IsNullOrEmpty(absolutePath) &&
+                    (absolutePath.Equals(contentRoot, StringComparison.OrdinalIgnoreCase) ||
+                     absolutePath.StartsWith(contentRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+
+                if (isWithinContent && Directory.Exists(absolutePath))
                 {
                     var validExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4", ".webm" };
                     var videoExtensions = new[] { ".mp4", ".webm" };

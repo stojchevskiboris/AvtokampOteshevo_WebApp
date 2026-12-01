@@ -56,8 +56,15 @@ namespace Project_IT.Controllers
                             relativePath = "/" + relativePath;
                         }
 
-                        string physicalPath = Server.MapPath(relativePath);
-                        if (!string.IsNullOrEmpty(physicalPath) && Directory.Exists(physicalPath))
+                        string contentRoot = Path.GetFullPath(Server.MapPath("~/Content/"))
+                            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                        string physicalPath = Path.GetFullPath(Server.MapPath(relativePath))
+                            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+                        bool isWithinContent = physicalPath.Equals(contentRoot, StringComparison.OrdinalIgnoreCase) ||
+                                               physicalPath.StartsWith(contentRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+                        if (isWithinContent && !string.IsNullOrEmpty(physicalPath) && Directory.Exists(physicalPath))
                         {
                             var validExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4", ".webm" };
                             var videoExtensions = new[] { ".mp4", ".webm" };
