@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<configuration>
+  <configSections>
+    <section name="log4net" type="log4net.Config.Log4NetConfigurationSectionHandler, log4net"/>
+    <section name="entityFramework" type="System.Data.Entity.Internal.ConfigFile.EntityFrameworkSection, EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" requirePermission="false"/>
+  </configSections>
+  <log4net>
+    <appender name="RollingLogFileAppender" type="log4net.Appender.RollingFileAppender">
+      <file value="logs/log.txt"/>
+      <appendToFile value="true"/>
+      <rollingStyle value="Composite"/>
+      <datePattern value="-yyyy-MM-dd'.txt'"/>
+      <maxSizeRollBackups value="30"/>
+      <maximumFileSize value="10MB"/>
+      <staticLogFileName value="false"/>
+      <layout type="log4net.Layout.PatternLayout">
+        <conversionPattern value="%-5p %d %5rms %-22.22c{1} %-18.18M - %m%n"/>
+      </layout>
+    </appender>
+    <root>
+      <level value="WARN"/>
+      <appender-ref ref="RollingLogFileAppender"/>
+    </root>
+  </log4net>
+  <connectionStrings>
+    <add name="DefaultConnection" connectionString="Data Source=YOUR_SQL_SERVER;Initial Catalog=OtesevoDb;User ID=YOUR_DB_USER;Password=YOUR_DB_PASSWORD;Persist Security Info=False;Encrypt=True;TrustServerCertificate=False;" providerName="System.Data.SqlClient"/>
+  </connectionStrings>
+  <appSettings>
+    <add key="webpages:Version" value="3.0.0.0"/>
+    <add key="webpages:Enabled" value="false"/>
+    <add key="ClientValidationEnabled" value="true"/>
+    <add key="UnobtrusiveJavaScriptEnabled" value="true"/>
+    <add key="log4net.Config.Watch" value="True"/>
+    <add key="EnableDomainRedirect" value="false"/>
+    <add key="AuthenticationRedirect" value="true"/>
+    <add key="LegacyUrl" value="otesevo.bsite.net"/>
+    <add key="BaseUrl" value="https://www.otesevo.com"/>
+    <add key="Xmlns" value="http://www.sitemaps.org/schemas/sitemap/0.9"/>
+    <add key="FromEmail" value="your-email@example.com"/>
+    <add key="FromName" value="Autocamp Otesevo"/>
+    <add key="ReplyToEmail" value="your-email@example.com"/>
+    <add key="SmtpServer" value="smtp.gmail.com"/>
+    <add key="SmtpPort" value="587"/>
+    <add key="SmtpUsername" value="your-email@example.com"/>
+    <add key="SmtpPassword" value="YOUR_SMTP_APP_PASSWORD"/>
+  </appSettings>
+  <system.web>
+    <authentication mode="None"/>
+    <customErrors mode="On" defaultRedirect="~/Home/Index">
+      <error statusCode="404" redirect="~/Home/Index"/>
+    </customErrors>
+    <compilation debug="false" targetFramework="4.8"/>
+    <httpRuntime targetFramework="4.8" enableVersionHeader="false"/>
+    <httpCookies httpOnlyCookies="true" requireSSL="true"/>
+    <globalization requestEncoding="utf-8" responseEncoding="utf-8" fileEncoding="utf-8" culture="mk-MK" uiCulture="mk-MK"/>
+  </system.web>
+  <system.webServer>
+    <validation validateIntegratedModeConfiguration="false"/>
+    <urlCompression doStaticCompression="true" doDynamicCompression="true"/>
+    <staticContent>
+      <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00"/>
+      <remove fileExtension=".webp"/>
+      <mimeMap fileExtension=".webp" mimeType="image/webp"/>
+      <remove fileExtension=".webm"/>
+      <mimeMap fileExtension=".webm" mimeType="video/webm"/>
+    </staticContent>
+    <modules runAllManagedModulesForAllRequests="true">
+      <remove name="FormsAuthentication"/>
+    </modules>
+    <directoryBrowse enabled="false"/>
+    <httpErrors errorMode="Custom" existingResponse="Replace">
+      <remove statusCode="404"/>
+      <error statusCode="404" responseMode="Redirect" path="/Home/Index"/>
+    </httpErrors>
+  </system.webServer>
+</configuration>
