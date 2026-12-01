@@ -18,6 +18,10 @@ namespace Project_IT
         protected void Application_Start()
         {
             MvcHandler.DisableMvcResponseHeader = true;
+            Newtonsoft.Json.JsonConvert.DefaultSettings = () => new Newtonsoft.Json.JsonSerializerSettings
+            {
+                MaxDepth = 64
+            };
             AreaRegistration.RegisterAllAreas();
             UnityConfig.RegisterComponents();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
