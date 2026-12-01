@@ -47,7 +47,7 @@ namespace Project_IT.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(Reservation reservation)
+        public ActionResult Create([Bind(Include = "FullName,Email,Phone,AccommodationType,CheckInDate,CheckOutDate,Guests,Days,Status,Info,Price")] Reservation reservation)
         {
             try
             {
@@ -116,7 +116,7 @@ namespace Project_IT.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(Reservation reservation)
+        public ActionResult Edit([Bind(Include = "Id,FullName,Email,Phone,AccommodationType,CheckInDate,CheckOutDate,Guests,Days,Status,Info,Price")] Reservation reservation)
         {
             try
             {

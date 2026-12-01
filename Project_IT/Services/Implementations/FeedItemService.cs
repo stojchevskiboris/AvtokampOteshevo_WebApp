@@ -69,9 +69,32 @@ namespace Project_IT.Services.Implementations
         {
             try
             {
-                feedItem.Description = HtmlSanitizerHelper.Sanitize(feedItem.Description);
-                feedItem.DescriptionEn = HtmlSanitizerHelper.Sanitize(feedItem.DescriptionEn);
-                _db.Entry(feedItem).State = EntityState.Modified;
+                var existing = _db.FeedItems.Find(feedItem.Id);
+                if (existing == null)
+                {
+                    throw new KeyNotFoundException($"FeedItem with ID {feedItem.Id} was not found.");
+                }
+
+                existing.Title = feedItem.Title;
+                existing.TitleEn = feedItem.TitleEn;
+                existing.Subtitle = feedItem.Subtitle;
+                existing.SubtitleEn = feedItem.SubtitleEn;
+                existing.Description = HtmlSanitizerHelper.Sanitize(feedItem.Description);
+                existing.DescriptionEn = HtmlSanitizerHelper.Sanitize(feedItem.DescriptionEn);
+                existing.ImageUrl = feedItem.ImageUrl;
+                existing.Category = feedItem.Category;
+                existing.LabelBadge = feedItem.LabelBadge;
+                existing.LabelBadgeEn = feedItem.LabelBadgeEn;
+                existing.OfferText = feedItem.OfferText;
+                existing.OfferTextEn = feedItem.OfferTextEn;
+                existing.ButtonText = feedItem.ButtonText;
+                existing.ButtonTextEn = feedItem.ButtonTextEn;
+                existing.ActionUrl = feedItem.ActionUrl;
+                existing.ValidTo = feedItem.ValidTo;
+                existing.IsFeatured = feedItem.IsFeatured;
+                existing.IsPublished = feedItem.IsPublished;
+                existing.GalleryPath = feedItem.GalleryPath;
+
                 _db.SaveChanges();
 
                 _sitemapService?.RegenerateSitemap();

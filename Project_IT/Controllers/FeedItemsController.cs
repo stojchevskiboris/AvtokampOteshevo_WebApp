@@ -73,7 +73,7 @@ namespace Project_IT.Controllers
         // POST: FeedItems/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(FeedItem feedItem)
+        public ActionResult Create([Bind(Include = "Title,TitleEn,Subtitle,SubtitleEn,Description,DescriptionEn,ImageUrl,Category,LabelBadge,LabelBadgeEn,OfferText,OfferTextEn,ButtonText,ButtonTextEn,ActionUrl,ValidTo,IsFeatured,IsPublished,GalleryPath")] FeedItem feedItem)
         {
             try
             {
@@ -118,7 +118,7 @@ namespace Project_IT.Controllers
         // POST: FeedItems/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(FeedItem feedItem)
+        public ActionResult Edit([Bind(Include = "Id,Title,TitleEn,Subtitle,SubtitleEn,Description,DescriptionEn,ImageUrl,Category,LabelBadge,LabelBadgeEn,OfferText,OfferTextEn,ButtonText,ButtonTextEn,ActionUrl,ValidTo,IsFeatured,IsPublished,GalleryPath")] FeedItem feedItem)
         {
             try
             {
