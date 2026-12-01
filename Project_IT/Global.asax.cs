@@ -105,12 +105,12 @@ namespace Project_IT
             var ex = Server.GetLastError();
             if (ex == null)
             {
-                Response.Redirect($"~/Home/Error");
+                Response.Redirect("~/Home/Error");
+                return;
             }
-            log.Error(ex.Message);
+            log.Error(ex.Message, ex);
             Server.ClearError();
-            Response.Redirect($"~/Home/Error");
-
+            Response.Redirect("~/Home/Error");
         }
 
     }

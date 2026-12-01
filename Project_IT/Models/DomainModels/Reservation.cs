@@ -11,8 +11,7 @@ namespace Project_IT.Models
         [Display(Name = "E-mail адреса")]
         [Required(ErrorMessage = "Полето е задолжително")]
         [StringLength(254)]
-        [RegularExpression(@"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$",
-                            ErrorMessage = "Внесете валидна e-mail адреса")]
+        [EmailAddress(ErrorMessage = "Внесете валидна e-mail адреса")]
         public string Email { get; set; }
 
         [Display(Name = "Име")]
