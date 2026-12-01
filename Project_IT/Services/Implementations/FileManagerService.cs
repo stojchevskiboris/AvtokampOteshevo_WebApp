@@ -176,6 +176,13 @@ namespace Project_IT.Services.Implementations
                     }
 
                     string fileName = sanitizedSegments.Last();
+                    if (fileName.StartsWith(".", StringComparison.Ordinal) ||
+                        fileName.Equals("Web.config", StringComparison.OrdinalIgnoreCase))
+                    {
+                        errorMessage = $"Форматот на фајлот не е дозволен: {fileName}";
+                        return false;
+                    }
+
                     string ext = Path.GetExtension(fileName);
                     if (string.IsNullOrEmpty(ext) || !AllowedUploadExtensions.Contains(ext))
                     {
@@ -333,7 +340,9 @@ namespace Project_IT.Services.Implementations
                 }
 
                 string sanitizedNewName = SanitizeFileName(newName);
-                if (string.IsNullOrWhiteSpace(sanitizedNewName))
+                if (string.IsNullOrWhiteSpace(sanitizedNewName) ||
+                    sanitizedNewName.StartsWith(".", StringComparison.Ordinal) ||
+                    sanitizedNewName.Equals("Web.config", StringComparison.OrdinalIgnoreCase))
                 {
                     errorMessage = "Невалидно ново име.";
                     return false;
@@ -347,6 +356,16 @@ namespace Project_IT.Services.Implementations
                 {
                     errorMessage = "Невалидна патека за преименување.";
                     return false;
+                }
+
+                if (File.Exists(sourcePhysicalPath))
+                {
+                    string newExt = Path.GetExtension(sanitizedNewName);
+                    if (string.IsNullOrEmpty(newExt) || !AllowedUploadExtensions.Contains(newExt))
+                    {
+                        errorMessage = $"Форматот на фајлот не е дозволен: {sanitizedNewName}";
+                        return false;
+                    }
                 }
 
                 string parentDirectory = Path.GetDirectoryName(sourcePhysicalPath);
