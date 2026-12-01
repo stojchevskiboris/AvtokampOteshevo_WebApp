@@ -179,6 +179,7 @@ namespace Project_IT.Controllers
             }
         }
 
+        [Authorize(Roles = "Admin")]
         public ActionResult AddUserToRole()
         {
             try
@@ -199,8 +200,9 @@ namespace Project_IT.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult AddUserToRole(AddToRoleModel model)
         {
             try
@@ -212,6 +214,12 @@ namespace Project_IT.Controllers
                 }
                 if (ModelState.IsValid)
                 {
+                    var allowedRoles = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Admin" };
+                    if (string.IsNullOrWhiteSpace(model.SelectedRole) || !allowedRoles.Contains(model.SelectedRole))
+                    {
+                        return RedirectToAction("AddUserToRole", "Account");
+                    }
+
                     var email = model.Email;
                     var user = UserManager.FindByEmail(email);
                     if (user == null)
