@@ -18,15 +18,15 @@ namespace Project_IT.Services.Implementations
 
         private static readonly HashSet<string> AllowedUploadExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp",
+            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg",
             ".mp4", ".webm", ".ogg",
             ".pdf",
-            ".txt"
+            ".css", ".js", ".txt"
         };
 
         private static readonly HashSet<string> ImageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp"
+            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"
         };
 
         public FileManagerViewModel GetFileManagerData(string currentPath, int page, string viewType, string query, Func<string, string> mapPath)
@@ -579,7 +579,7 @@ namespace Project_IT.Services.Implementations
                 return false;
 
             string lowerExt = ext.ToLowerInvariant();
-            if (lowerExt == ".txt")
+            if (lowerExt == ".txt" || lowerExt == ".svg" || lowerExt == ".css" || lowerExt == ".js")
                 return true;
 
             long originalPosition = file.InputStream.CanSeek ? file.InputStream.Position : 0;
