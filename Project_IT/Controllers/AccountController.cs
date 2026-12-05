@@ -179,7 +179,7 @@ namespace Project_IT.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize]
         public ActionResult AddUserToRole()
         {
             try
@@ -200,7 +200,7 @@ namespace Project_IT.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult AddUserToRole(AddToRoleModel model)
